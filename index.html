@@ -166,6 +166,18 @@ a.btn[hidden] { display: none; }
 .more { border: 0; background: none; padding: 2px 8px; font-size: 12px; color: var(--ink-2); text-decoration: underline; cursor: pointer; }
 .dots { display: none; }
 .month-note { margin: 14px 0 0; font-size: 14px; color: var(--ink-2); }
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 12px 0 0; padding: 0; font-size: 13px; color: var(--ink-2); }
+.legend li { display: inline-flex; align-items: center; gap: 7px; }
+.sw { flex: none; width: 20px; height: 14px; border-left: 3px solid var(--leaf); border-radius: 2px; background: var(--leaf-tint); }
+.sw.pay { border-left-color: var(--citrus); background: var(--citrus-tint); }
+.sw.late { border-left-color: var(--alert); background: var(--alert-tint); }
+.sw.trip { border-left-color: var(--lagoon); background: var(--lagoon-tint); }
+.sw.wed { border-left-color: var(--rose); background: var(--rose-tint); }
+.sw.today { width: 18px; height: 18px; border: 0; border-radius: 3px; background: var(--ink); }
+.key-line { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: -4px 0 10px; font-size: 12.5px; color: var(--ink-2); }
+.key-line span { display: inline-flex; align-items: center; gap: 6px; }
+.key-line .sd { margin-top: 0; }
+.list-key .legend { margin: 0 0 18px; }
 .month-note b { color: var(--citrus-ink); font-weight: 600; }
 
 /* List view */
@@ -569,6 +581,15 @@ dialog::backdrop { background: rgba(18, 30, 24, .38); }
     return `<button type="button" class="${cls}" data-item="${it.id}"${extra} title="${esc(it.title)}"><span class="t">${esc(it.title)}</span>${amt}</button>`;
   }
 
+  const LEGEND = `<ul class="legend" aria-label="Color key">
+      <li><span class="sw pay" aria-hidden="true"></span>Payment</li>
+      <li><span class="sw" aria-hidden="true"></span>Task</li>
+      <li><span class="sw late" aria-hidden="true"></span>Past due</li>
+      <li><span class="sw trip" aria-hidden="true"></span>Honeymoon</li>
+      <li><span class="sw wed" aria-hidden="true"></span>Wedding and events</li>
+      <li><span class="sw today" aria-hidden="true"></span>Today</li>
+    </ul>`;
+
   function renderMonth() {
     const m = state.month;
     const idx = MONTHS.indexOf(m);
@@ -610,6 +631,7 @@ dialog::backdrop { background: rgba(18, 30, 24, .38); }
         </div>
       </div>
       <div class="grid" aria-labelledby="cal-title">${dows}${body}</div>
+      ${LEGEND}
       <p class="month-note">${note}</p>`;
   }
 
@@ -622,7 +644,7 @@ dialog::backdrop { background: rgba(18, 30, 24, .38); }
       if (!byMonth.has(m)) byMonth.set(m, []);
       byMonth.get(m).push(r);
     }
-    return [...byMonth].map(([m, list]) => `
+    return `<div class="list-key">${LEGEND}</div>` + [...byMonth].map(([m, list]) => `
       <h2 class="list-month">${esc(fmt(m + '-01', { month: 'long', year: 'numeric' }))}</h2>
       <ul class="rows">${list.map(it => {
         const date = esc(fmt(it.date, { weekday: 'short', month: 'short', day: 'numeric' }))
@@ -658,6 +680,7 @@ dialog::backdrop { background: rgba(18, 30, 24, .38); }
       ${late.length ? `<section><h2 class="late">Past due</h2><ul class="up late-list">${late.map(upItem).join('')}</ul></section>` : ''}
       <section><h2>Coming up</h2>${up.length ? `<ul class="up">${up.map(upItem).join('')}</ul>` : '<p class="empty-line">Nothing else has a date.</p>'}</section>
       <section><h2>No set date</h2>
+        ${groups.length ? `<p class="key-line" aria-label="Status dots"><span><span class="sd green" aria-hidden="true"></span>In progress</span><span><span class="sd orange" aria-hidden="true"></span>Needs input</span><span><span class="sd red" aria-hidden="true"></span>Not started</span></p>` : ''}
         ${groups.length ? groups.map(g => `
           <details class="grp" data-group="${esc(g.name)}"${/^now\b/i.test(g.name) || state.openSection === g.name ? ' open' : ''}>
             <summary>${esc(g.name)}<span class="n">${g.list.length}</span></summary>
