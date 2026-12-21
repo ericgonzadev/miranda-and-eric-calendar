@@ -141,6 +141,7 @@ a.btn[hidden] { display: none; }
 .chip.pay { border-left-color: var(--citrus); background: var(--citrus-tint); }
 .chip.pay .a { color: var(--citrus-ink); }
 .chip.trip { border-left-color: var(--lagoon); background: var(--lagoon-tint); }
+.chip.event { border-left-color: var(--rose); background: var(--rose-tint); }
 .chip.late { border-left-color: var(--alert); background: var(--alert-tint); color: var(--alert); }
 .chip.done { opacity: .55; }
 .chip.done .t { text-decoration: line-through; }
@@ -291,6 +292,7 @@ dialog::backdrop { background: rgba(58, 37, 55, .28); }
   .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--leaf); }
   .dots i.pay { background: var(--citrus); }
   .dots i.trip { background: var(--lagoon); }
+  .dots i.event { background: var(--rose); }
   .dots i.late { background: var(--alert); }
   .dow { padding: 5px 4px; font-size: 11.5px; }
   .row { grid-template-columns: 76px minmax(0, 1fr); }
@@ -477,6 +479,9 @@ dialog::backdrop { background: rgba(58, 37, 55, .28); }
   const byDate = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
   const dated = () => items().filter(it => it.date && visible(it));
   const onDay = k => dated().filter(it => it.date === k);
+  const dayEvents = k => events().filter(e => !e.end && e.date === k);
+  const dayList = k => [...dayEvents(k), ...onDay(k)];
+  const chipKind = it => (it.isEvent ? (/honeymoon|italy|trip|travel/i.test(it.section) ? 'trip' : 'event') : it.kind);
   const dueIn = m => tasks().filter(it => it.amount != null && !it.done && it.date && it.date.startsWith(m)).reduce((s, it) => s + it.amount, 0);
   const deadlinesIn = m => items().filter(it => it.date && !it.done && it.date.startsWith(m)).length;
   const totalLeft = () => tasks().filter(it => it.amount != null && !it.done).reduce((s, it) => s + it.amount, 0);
@@ -498,9 +503,7 @@ dialog::backdrop { background: rgba(58, 37, 55, .28); }
     const trip = spans.some(isTripEvent) || single.some(isTripEvent);
     let label = '';
     let rose = false;
-    if (wedding) { label = 'Wedding'; rose = true; }
-    else if (single.length) { label = isTripEvent(single[0]) ? single[0].title : single[0].title.split(/:| and /)[0]; rose = !isTripEvent(single[0]); }
-    else if (spans.length) label = spans[0].title.split(':')[0];
+    if (spans.length) label = spans[0].title.split(':')[0];
     return { wedding, trip, label, rose, list: [...single, ...spans] };
   }
 
@@ -557,7 +560,7 @@ dialog::backdrop { background: rgba(58, 37, 55, .28); }
   }
 
   function chip(it, extra = '') {
-    const cls = ['chip', it.kind, isLate(it) ? 'late' : '', it.done ? 'done' : ''].join(' ');
+    const cls = ['chip', chipKind(it), isLate(it) ? 'late' : '', it.done ? 'done' : ''].join(' ');
     const amt = it.amount != null ? `<span class="a">${money(it.amount)}</span>` : '';
     return `<button type="button" class="${cls}" data-item="${it.id}"${extra} title="${esc(it.title)}"><span class="t">${esc(it.title)}</span>${amt}</button>`;
   }
@@ -582,7 +585,7 @@ dialog::backdrop { background: rgba(58, 37, 55, .28); }
     const dows = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<div class="dow" aria-hidden="true">${d}</div>`).join('');
     const body = cells.map(k => {
       if (!k) return '<div class="day pad" aria-hidden="true"></div>';
-      const list = onDay(k);
+      const list = dayList(k);
       const info = dayInfo(k);
       const has = list.length || info.list.length;
       const cls = ['day', k === TODAY ? 'today' : '', k < TODAY ? 'past' : '', info.trip ? 'trip' : '', info.wedding ? 'wed' : '', has ? 'has' : ''].join(' ');
@@ -593,7 +596,7 @@ dialog::backdrop { background: rgba(58, 37, 55, .28); }
         <div class="day-top"><button type="button" class="num" data-day="${k}" aria-label="${esc(label)}">${Number(k.slice(8))}</button>${tag}</div>
         ${shown.length ? `<ul class="chips">${shown.map(it => `<li>${chip(it)}</li>`).join('')}</ul>` : ''}
         ${list.length > 3 ? `<button type="button" class="more" data-day="${k}">${list.length - 3} more</button>` : ''}
-        ${list.length ? `<span class="dots" aria-hidden="true">${list.slice(0, 6).map(it => `<i class="${it.kind}${isLate(it) ? ' late' : ''}"></i>`).join('')}</span>` : ''}
+        ${list.length ? `<span class="dots" aria-hidden="true">${list.slice(0, 6).map(it => `<i class="${chipKind(it)}${isLate(it) ? ' late' : ''}"></i>`).join('')}</span>` : ''}
       </div>`;
     }).join('');
     const amt = dueIn(m);
@@ -768,8 +771,8 @@ dialog::backdrop { background: rgba(58, 37, 55, .28); }
 
   function openDay(k) {
     const info = dayInfo(k);
-    const list = onDay(k);
-    const notes = info.list.map(e => `<p class="ms-note${isTripEvent(e) ? ' trip' : ''}"><strong>${esc(e.title)}.</strong> ${esc(e.notes || '')}</p>`).join('');
+    const list = dayList(k);
+    const notes = info.list.filter(e => e.end).map(e => `<p class="ms-note${isTripEvent(e) ? ' trip' : ''}"><strong>${esc(e.title)}.</strong> ${esc(e.notes || '')}</p>`).join('');
     const d = dayDiff(TODAY, k);
     const rel = d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : d === -1 ? 'Yesterday' : d > 0 ? `In ${d} days` : `${-d} days ago`;
     showDialog(`
