@@ -13,58 +13,33 @@
 @font-face { font-family: "Instrument Sans"; src: url("fonts/instrument-sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 
 :root {
-  color-scheme: light dark;
-  --paper: #FAF6F2;
-  --surface: #FFFFFF;
-  --ink: #3A2537;
-  --ink-2: #6B5568;
-  --ink-3: #9A8796;
-  --rule: #ECE3E7;
-  --rule-2: #D8C8D0;
-  --hover: #F5EEF2;
-  --lavender: #E4DFEE;
-  --rose: #B0647F;
-  --rose-tint: #F2E0E4;
-  --citrus: #D9A066;
-  --citrus-ink: #8E5627;
-  --citrus-tint: #F6E4D6;
-  --lagoon: #7FA3C8;
-  --lagoon-ink: #3F6A93;
-  --lagoon-tint: #DDE7F2;
-  --leaf: #8DBFA2;
-  --leaf-tint: #DFECE5;
-  --alert: #B3394F;
-  --alert-tint: #FBE4E6;
+  color-scheme: dark;
+  --paper: #1C1520;
+  --surface: #241C27;
+  --ink: #F2E9EF;
+  --ink-2: #C8B7C3;
+  --ink-3: #8F7D8B;
+  --rule: #33283A;
+  --rule-2: #4A3C4C;
+  --hover: #2E2431;
+  --lavender: #3A3146;
+  --rose: #E49AB3;
+  --rose-tint: #3D2530;
+  --citrus: #E2AD78;
+  --citrus-ink: #F0C290;
+  --citrus-tint: #3A2B20;
+  --lagoon: #9CC0E3;
+  --lagoon-ink: #B5D0EC;
+  --lagoon-tint: #1F2C3A;
+  --leaf: #9FD0B2;
+  --leaf-tint: #1F2E27;
+  --alert: #F28B9B;
+  --alert-tint: #3B1E24;
   --s-green: #6FAE87;
   --s-orange: #E0A45E;
   --s-red: #D46A7E;
   --display: "Italiana", "Didot", "Bodoni 72", "Times New Roman", serif;
   --text: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #1C1520;
-    --surface: #241C27;
-    --ink: #F2E9EF;
-    --ink-2: #C8B7C3;
-    --ink-3: #8F7D8B;
-    --rule: #33283A;
-    --rule-2: #4A3C4C;
-    --hover: #2E2431;
-    --lavender: #3A3146;
-    --rose: #E49AB3;
-    --rose-tint: #3D2530;
-    --citrus: #E2AD78;
-    --citrus-ink: #F0C290;
-    --citrus-tint: #3A2B20;
-    --lagoon: #9CC0E3;
-    --lagoon-ink: #B5D0EC;
-    --lagoon-tint: #1F2C3A;
-    --leaf: #9FD0B2;
-    --leaf-tint: #1F2E27;
-    --alert: #F28B9B;
-    --alert-tint: #3B1E24;
-  }
 }
 
 * { box-sizing: border-box; }
@@ -105,7 +80,7 @@ h1 {
 .btn:disabled { opacity: .35; cursor: default; }
 a.btn { display: inline-block; color: var(--ink); text-decoration: none; }
 a.btn[hidden] { display: none; }
-.btn.primary { background: var(--rose); color: #fff; border-color: var(--rose); padding: 8px 16px; }
+.btn.primary { background: var(--rose); color: var(--paper); border-color: var(--rose); padding: 8px 16px; }
 .btn.primary:hover { background: var(--ink-2); border-color: var(--ink-2); }
 .check { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: var(--ink-2); cursor: pointer; }
 .check input { accent-color: var(--rose); width: 15px; height: 15px; margin: 0; }
@@ -149,7 +124,7 @@ a.btn[hidden] { display: none; }
 .day-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 30px; padding: 4px 6px 3px; }
 .num { border: 0; background: none; padding: 2px 5px; border-radius: 3px; font-size: 13px; font-weight: 500; cursor: pointer; }
 .day.past .num { color: var(--ink-3); }
-.day.today .num { background: var(--rose); color: #fff; }
+.day.today .num { background: var(--rose); color: var(--paper); }
 .tag { min-width: 0; font-size: 11.5px; color: var(--lagoon-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .day.trip .day-top { background: var(--lagoon-tint); }
 .day.wed { background: var(--rose-tint); }
