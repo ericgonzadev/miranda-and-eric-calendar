@@ -13,7 +13,7 @@
 @font-face { font-family: "Instrument Sans"; src: url("fonts/instrument-sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   --paper: #FAF6F2;
   --surface: #FFFFFF;
   --ink: #3A2537;
@@ -40,6 +40,31 @@
   --s-red: #D46A7E;
   --display: "Italiana", "Didot", "Bodoni 72", "Times New Roman", serif;
   --text: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1C1520;
+    --surface: #241C27;
+    --ink: #F2E9EF;
+    --ink-2: #C8B7C3;
+    --ink-3: #8F7D8B;
+    --rule: #33283A;
+    --rule-2: #4A3C4C;
+    --hover: #2E2431;
+    --lavender: #3A3146;
+    --rose: #E49AB3;
+    --rose-tint: #3D2530;
+    --citrus: #E2AD78;
+    --citrus-ink: #F0C290;
+    --citrus-tint: #3A2B20;
+    --lagoon: #9CC0E3;
+    --lagoon-ink: #B5D0EC;
+    --lagoon-tint: #1F2C3A;
+    --leaf: #9FD0B2;
+    --leaf-tint: #1F2E27;
+    --alert: #F28B9B;
+    --alert-tint: #3B1E24;
+  }
 }
 
 * { box-sizing: border-box; }
